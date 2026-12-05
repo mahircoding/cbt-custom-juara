@@ -34,8 +34,9 @@ class CourseRepository extends BaseRepository implements CourseInterface
             $courses->where('user_id', Auth::user()->id);
         }
 
-        $courses = $courses->with('category', 'memberCategories')
+        $courses = $courses->with('category', 'memberCategories', 'userAccess')
                         ->withCount('courseDetail')
+                        ->select('courses.*')
                         ->join('categories', 'courses.category_id', '=', 'categories.id')
                         ->orderBy('categories.order', 'ASC')
                         ->orderBy('courses.order', 'ASC')
@@ -135,8 +136,9 @@ class CourseRepository extends BaseRepository implements CourseInterface
             $courses->where('category_id', $params->category_id);
         }
 
-        $courses = $courses->with('category', 'memberCategories')
+        $courses = $courses->with('category', 'memberCategories', 'userAccess')
                         ->withCount('courseDetail')
+                        ->select('courses.*')
                         ->join('categories', 'courses.category_id', '=', 'categories.id')
                         ->orderBy('categories.order', 'ASC')
                         ->orderBy('courses.order', 'ASC')

@@ -71,4 +71,14 @@ class Course extends Model
     {
         return $this->hasMany(CourseGoal::class);
     }
+
+    public function userAccess()
+    {
+        return $this->morphMany(\App\Models\UserAccess::class, 'access')
+            ->where('user_id', \Illuminate\Support\Facades\Auth::id())
+            ->where(function ($query) {
+                $query->whereNull('expired_date')
+                    ->orWhere('expired_date', '>', \Carbon\Carbon::now());
+            });
+    }
 }

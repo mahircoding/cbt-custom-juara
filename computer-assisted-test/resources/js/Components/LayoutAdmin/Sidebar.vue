@@ -177,6 +177,13 @@
 						<div class="menu-title menu-clicked">Paket Membership</div>
 					</Link>
 				</li>
+                <li :class="{ 'mm-active': isActive('/admin/learning-packages') }">
+					<Link v-if="$page.props.auth.user.level == 1" href="/admin/learning-packages" title="Paket Belajar" data-bs-toggle="tooltip" data-bs-placement="right">
+						<div class="parent-icon"><i class='bx bx-package text-green-500 transition-all duration-300 hover:scale-110 active:scale-95 drop-shadow-sm'></i>
+						</div>
+						<div class="menu-title menu-clicked">Paket Belajar</div>
+					</Link>
+				</li>
                 <li :class="{ 'mm-active': isActive('/admin/transactions') }">
                     <Link v-if="$page.props.auth.user.level == 1" href="/admin/transactions" title="Transaksi" data-bs-toggle="tooltip" data-bs-placement="right">
 						<div class="parent-icon"><i class='bx bx-transfer text-green-500 transition-all duration-300 hover:scale-110 active:scale-95 drop-shadow-sm'></i>
@@ -301,6 +308,12 @@
                         <Link href="/user/dashboard" class="menu-clicked" title="Dashboard" data-bs-toggle="tooltip" data-bs-placement="right">
                             <div class="parent-icon"><i class='bx bx-home-smile text-violet-500 transition-all duration-300 hover:scale-110 active:scale-95 drop-shadow-sm'></i></div>
                             <div class="menu-title">Dashboard</div>
+                        </Link>
+                    </li>
+                    <li>
+                        <Link href="/user/learning-packages" class="menu-clicked" title="Paket Belajar" data-bs-toggle="tooltip" data-bs-placement="right">
+                            <div class="parent-icon"><i class='bx bx-package text-violet-500 transition-all duration-300 hover:scale-110 active:scale-95 drop-shadow-sm'></i></div>
+                            <div class="menu-title">Paket Belajar</div>
                         </Link>
                     </li>
                     <li v-if="($page.props.auth.user.member_type == 1 && $page.props.setting.free_member_access && $page.props.setting.free_member_access.some(item => item.code == 'classroom')) || ($page.props.auth.user.member_type == 2 && $page.props.setting.paid_member_access && $page.props.setting.paid_member_access.some(item => item.code == 'classroom'))">

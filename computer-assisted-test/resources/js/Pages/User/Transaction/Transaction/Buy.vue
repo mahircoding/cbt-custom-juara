@@ -32,7 +32,7 @@
 
                     <div class="card-body p-4 pt-2">
                         <div class="row g-3">
-                            <div class="col-12" v-if="type != 'topupBalance'">
+                            <div class="col-12" v-if="type != 'topupBalance' && purchase.category">
                                 <label class="form-label form-label-modern">{{ t.common.category }}</label>
                                 <input type="text" class="form-control form-control-modern readonly-control" :value="purchase.category.name" disabled>
                             </div>
@@ -42,22 +42,22 @@
                                 <input type="text" class="form-control form-control-modern readonly-control" :value="purchase.title" disabled>
                             </div>
 
-                            <div class="col-12 col-lg-6" v-if="type == 'voucher'">
+                            <div class="col-12 col-lg-6" v-if="type == 'voucher' || type == 'learningPackage'">
                                 <label class="form-label form-label-modern">{{ t.buy.activePeriod }}</label>
                                 <input
                                     type="text"
                                     class="form-control form-control-modern readonly-control"
-                                    :value="purchase.active_period + (purchase.period_type == 'day' ? ' Hari' : ' Bulan')"
+                                    :value="purchase.period_type ? (purchase.active_period + (purchase.period_type == 'day' ? ' Hari' : ' Bulan')) : 'Selamanya'"
                                     disabled
                                 >
                             </div>
 
-                            <div :class="type == 'voucher' ? 'col-12 col-lg-6' : 'col-12'">
+                            <div :class="(type == 'voucher' || type == 'learningPackage') ? 'col-12 col-lg-6' : 'col-12'">
                                 <label class="form-label form-label-modern">{{ type == 'topupBalance' ? t.buy.nominalLabel : t.buy.priceLabel }} {{ typeTranslation }}</label>
                                 <input type="text" class="form-control form-control-modern readonly-control fw-bold text-primary" :value="formatPrice(purchase.price_after_discount)" disabled>
                             </div>
 
-                            <div class="col-12" v-if="type != 'topupBalance'">
+                            <div class="col-12" v-if="type != 'topupBalance' && purchase.member_categories">
                                 <label class="form-label form-label-modern">{{ t.buy.memberCategory }}</label>
                                 <div class="member-wrap">
                                     <div v-if="purchase.member_categories.length">

@@ -12,6 +12,7 @@ use App\Repositories\Material\ModuleRepository;
 use App\Repositories\Material\VideoModuleRepository;
 use App\Repositories\Material\ClassroomRepository;
 use App\Repositories\Transaction\VoucherRepository;
+use App\Repositories\Transaction\LearningPackageRepository;
 use App\Http\Requests\Transaction\PaymentConfirmationRequest;
 use App\Http\Requests\User\PaymentMethodRequest;
 use App\Models\Transaction\Transaction;
@@ -34,7 +35,8 @@ class TransactionController extends Controller
         ModuleRepository $moduleRepository, 
         VideoModuleRepository $videoModuleRepository, 
         VoucherRepository $voucherRepository,
-        ClassroomRepository $classroomRepository
+        ClassroomRepository $classroomRepository,
+        LearningPackageRepository $learningPackageRepository
         )
     {
         $this->transactionRepository = $transactionRepository;
@@ -44,6 +46,7 @@ class TransactionController extends Controller
         $this->videoModuleRepository = $videoModuleRepository;
         $this->voucherRepository = $voucherRepository;
         $this->classroomRepository = $classroomRepository;
+        $this->learningPackageRepository = $learningPackageRepository;
         $this->setting = Setting::first();
 
         \Midtrans\Config::$serverKey = config('services.midtrans.serverKey');
@@ -99,6 +102,7 @@ class TransactionController extends Controller
             'App\Models\Material\Module' => 'Modul / Materi',
             'App\Models\Material\VideoModule' => 'Video Pembelajaran',
             'App\Models\Course\Course' => 'Course',
+            'App\Models\Transaction\LearningPackage' => 'Paket Belajar',
             'App\Models\TopupBalance' => 'Top Up Saldo',
         ];
 
@@ -160,6 +164,7 @@ class TransactionController extends Controller
             'videoModule' => 'Video Pembelajaran',
             'course' => 'Course',
             'voucher' => 'Voucher',
+            'learningPackage' => 'Paket Belajar',
             'bundling' => 'Paket Bundel',
             'topupBalance' => 'Topup Saldo',
         ];
@@ -206,6 +211,7 @@ class TransactionController extends Controller
                 'videoModule' => \App\Models\Material\VideoModule::class,
                 'course' => \App\Models\Course\Course::class,
                 'voucher' => \App\Models\Transaction\Voucher::class,
+                'learningPackage' => \App\Models\Transaction\LearningPackage::class,
                 'topupBalance' => \App\Models\TopupBalance::class,
             ];
 

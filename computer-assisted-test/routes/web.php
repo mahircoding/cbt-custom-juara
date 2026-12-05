@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\Course\CourseSectionController;
 use App\Http\Controllers\Admin\Transaction\BankController;
 use App\Http\Controllers\Admin\Transaction\PaymentMethodController;
 use App\Http\Controllers\Admin\Transaction\VoucherController;
+use App\Http\Controllers\Admin\Transaction\LearningPackageController;
 use App\Http\Controllers\Admin\Transaction\MemberCategoryController;
 use App\Http\Controllers\Admin\Transaction\TransactionController;
 use App\Http\Controllers\Admin\Transaction\VoucherCodeController;
@@ -75,6 +76,7 @@ use App\Http\Controllers\User\TryOut\GradeController as UserGradeController;
 use App\Http\Controllers\User\TryOut\ExamGroupController as UserExamGroupController;
 
 use App\Http\Controllers\User\Transaction\VoucherController as UserVoucherController;
+use App\Http\Controllers\User\Transaction\LearningPackageController as UserLearningPackageController;
 use App\Http\Controllers\User\Transaction\TransactionController as UserTransactionController;
 use App\Http\Controllers\User\Transaction\VoucherActivationController as UserVoucherActivationController;
 
@@ -255,6 +257,8 @@ Route::group(['middleware' => ['auth', 'admin', 'accountIsActive'], 'prefix' => 
     Route::resource('payment-methods', PaymentMethodController::class)->only(['index', 'edit', 'update']);
     Route::resource('vouchers', VoucherController::class)->except(['show']);
     Route::get('vouchers/{id}/change-voucher-status', [VoucherController::class, 'changeStatus']);
+    Route::resource('learning-packages', LearningPackageController::class)->except(['show']);
+    Route::get('learning-packages/{id}/change-status', [LearningPackageController::class, 'changeStatus']);
     Route::resource('member-categories', MemberCategoryController::class)->except(['show']);
     Route::resource('voucher-codes', VoucherCodeController::class)->except(['show']);
     Route::resource('modules', ModuleController::class)->except(['show']);
@@ -343,6 +347,7 @@ Route::group(['middleware' => ['ipWhitelist']], function() {
         Route::get('exam-groups/{id}/lesson-categories/{lessonCategoryId}/exams/{examGroupId}', [UserExamGroupController::class, 'examGroupShow'])->name('exam_group.show');
 
         Route::resource('vouchers', UserVoucherController::class)->only(['index']);
+        Route::resource('learning-packages', UserLearningPackageController::class)->only(['index', 'show']);
 
         Route::get('transactions/success', [UserTransactionController::class, 'transactionSuccess']);
         Route::resource('transactions', UserTransactionController::class)->only(['index', 'show']);

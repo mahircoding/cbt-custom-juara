@@ -240,6 +240,27 @@ class TransactionRepository extends BaseRepository implements TransactionInterfa
     
                     $transaction->user->memberCategories()->attach($memberCategoryData);    
                 }
+            } else if($transaction->item_type == 'App\Models\Transaction\LearningPackage') {
+                UserAccess::create([
+                    'user_id' => $transaction->user_id,
+                    'transaction_id' => $transaction->id,
+                    'access_type' => $transaction->item_type,
+                    'access_id' => $transaction->item_id,
+                    'expired_date' => $transaction->expired_date,
+                ]);
+
+                $package = $transaction->item;
+                if ($package && $package->items) {
+                    foreach ($package->items as $packageItem) {
+                        UserAccess::create([
+                            'user_id' => $transaction->user_id,
+                            'transaction_id' => $transaction->id,
+                            'access_type' => $packageItem->item_type,
+                            'access_id' => $packageItem->item_id,
+                            'expired_date' => $transaction->expired_date,
+                        ]);
+                    }
+                }
             } else {
                 UserAccess::create([
                     'user_id' => $transaction->user_id,

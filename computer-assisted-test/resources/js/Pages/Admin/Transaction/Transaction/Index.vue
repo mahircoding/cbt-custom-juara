@@ -39,6 +39,7 @@
                                     <option value="App\Models\Material\VideoModule" v-if="$page.props.menu_users.some(item => item.code == 'video_module' && item.is_active == '1')">Pembelian Video Pembajaran</option>
                                     <option value="App\Models\Material\Classroom" v-if="$page.props.menu_users.some(item => item.code == 'classroom' && item.is_active == '1')">Pembelian Kelas Online</option>
                                     <option value="App\Models\Transaction\Voucher">Pembelian Membership</option>
+                                    <option value="App\Models\Transaction\LearningPackage">Pembelian Paket Belajar</option>
                                     <option value="App\Models\TopupBalance" v-if="$page.props.setting.payment_methods.some(item => item.code === 'account_balance')">Top Up Saldo</option>
                                     <option value="App\Models\Transaction\VoucherCode" v-if="$page.props.setting.payment_methods.some(item => item.code === 'account_balance')">Redeem Saldo</option>
                                 </select>
