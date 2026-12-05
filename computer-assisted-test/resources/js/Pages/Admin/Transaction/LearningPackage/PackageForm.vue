@@ -71,16 +71,28 @@
                             <span class="fw-bold"><i :class="section.icon + ' me-1'"></i> {{ section.label }}</span>
                             <div class="d-flex align-items-center gap-2">
                                 <span class="badge bg-primary">{{ form.items[section.key].length }} dipilih</span>
-                                <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" @click="toggleAll(section.key, section.options)">
-                                    {{ form.items[section.key].length === section.options.length && section.options.length > 0 ? 'Batal Semua' : 'Pilih Semua' }}
+                                <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" @click="toggleAll(section.key, filteredOptions(section))">
+                                    {{ isAllSelected(section.key, filteredOptions(section)) ? 'Batal Semua' : 'Pilih Semua' }}
                                 </button>
                             </div>
                         </div>
-                        <div class="card-body p-2" style="max-height: 230px; overflow-y: auto;">
-                            <div v-if="!section.options.length" class="text-muted small text-center py-3">
-                                Belum ada data {{ section.label }}.
+                        <div class="p-2 border-bottom bg-white">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white border-end-0"><i class="bx bx-search text-muted"></i></span>
+                                <input
+                                    type="text"
+                                    v-model="searchMap[section.key]"
+                                    class="form-control border-start-0"
+                                    :placeholder="`Cari ${section.label.toLowerCase()}...`"
+                                >
                             </div>
-                            <div v-for="opt in section.options" :key="opt.id" class="form-check py-1 border-bottom">
+                        </div>
+                        <div class="card-body p-2" style="max-height: 230px; overflow-y: auto;">
+                            <div v-if="!filteredOptions(section).length" class="text-muted small text-center py-3">
+                                <span v-if="section.options.length">Tidak ada {{ section.label.toLowerCase() }} yang cocok.</span>
+                                <span v-else>Belum ada data {{ section.label }}.</span>
+                            </div>
+                            <div v-for="opt in filteredOptions(section)" :key="opt.id" class="form-check py-1 border-bottom">
                                 <input
                                     class="form-check-input"
                                     type="checkbox"
@@ -110,7 +122,7 @@
 
 <script>
 import { Link } from '@inertiajs/inertia-vue3';
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 export default {
     components: { Link },
@@ -143,12 +155,39 @@ export default {
             { key: 'classroom', label: 'Live Class', icon: 'bx bx-chalkboard text-success', options: props.classrooms || [] },
         ]);
 
+        const searchMap = reactive({
+            tryout: '',
+            exam: '',
+            module: '',
+            video_module: '',
+            course: '',
+            classroom: '',
+        });
+
+        const filteredOptions = (section) => {
+            const q = (searchMap[section.key] || '').trim().toLowerCase();
+            if (!q) return section.options;
+            return section.options.filter(
+                (opt) =>
+                    opt.title.toLowerCase().includes(q) ||
+                    (opt.category && opt.category.name.toLowerCase().includes(q))
+            );
+        };
+
+        const isAllSelected = (key, options) => {
+            if (!options.length) return false;
+            const selected = new Set(props.form.items[key]);
+            return options.every((opt) => selected.has(String(opt.id)));
+        };
+
         const toggleAll = (key, options) => {
             if (!options.length) return;
-            if (props.form.items[key].length === options.length) {
-                props.form.items[key] = [];
+            const visibleIds = options.map((opt) => String(opt.id));
+            if (isAllSelected(key, options)) {
+                const visibleSet = new Set(visibleIds);
+                props.form.items[key] = props.form.items[key].filter((id) => !visibleSet.has(id));
             } else {
-                props.form.items[key] = options.map((opt) => String(opt.id));
+                props.form.items[key] = Array.from(new Set([...props.form.items[key], ...visibleIds]));
             }
         };
 
@@ -162,7 +201,7 @@ export default {
 
         const submit = () => emit('submit');
 
-        return { sections, toggleAll, previewUrl, onFileChange, submit };
+        return { sections, searchMap, filteredOptions, isAllSelected, toggleAll, previewUrl, onFileChange, submit };
     },
 };
 </script>
