@@ -12,6 +12,7 @@ use App\Models\Material\Module;
 use App\Models\Material\VideoModule;
 use App\Models\Course\Course;
 use App\Models\Material\Classroom;
+use App\Services\UploadService;
 
 class LearningPackageController extends Controller
 {
@@ -44,12 +45,19 @@ class LearningPackageController extends Controller
             'active_period' => 'nullable|integer|min:1',
             'period_type' => 'nullable|in:day,month',
             'is_active' => 'required|in:0,1',
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'items' => 'nullable|array',
         ]);
+
+        $thumbnail = null;
+        if ($request->hasFile('thumbnail')) {
+            $thumbnail = (new UploadService())->uploadFile($request->file('thumbnail'), 'upload_files/learning_packages');
+        }
 
         $attributes = [
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
+            'thumbnail' => $thumbnail,
             'price_before_discount' => $validated['price_before_discount'],
             'price_after_discount' => $validated['price_after_discount'],
             'active_period' => !empty($validated['period_type']) ? ($validated['active_period'] ?? 1) : null,
@@ -97,6 +105,8 @@ class LearningPackageController extends Controller
 
     public function update(Request $request, $id)
     {
+        $existing = LearningPackage::findOrFail($id);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -105,12 +115,22 @@ class LearningPackageController extends Controller
             'active_period' => 'nullable|integer|min:1',
             'period_type' => 'nullable|in:day,month',
             'is_active' => 'required|in:0,1',
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'items' => 'nullable|array',
         ]);
+
+        $thumbnail = $existing->thumbnail;
+        if ($request->hasFile('thumbnail')) {
+            if ($existing->thumbnail) {
+                (new UploadService())->deleteFile($existing->thumbnail, 'upload_files/learning_packages');
+            }
+            $thumbnail = (new UploadService())->uploadFile($request->file('thumbnail'), 'upload_files/learning_packages');
+        }
 
         $attributes = [
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
+            'thumbnail' => $thumbnail,
             'price_before_discount' => $validated['price_before_discount'],
             'price_after_discount' => $validated['price_after_discount'],
             'active_period' => !empty($validated['period_type']) ? ($validated['active_period'] ?? 1) : null,
@@ -126,6 +146,9 @@ class LearningPackageController extends Controller
     public function destroy($id)
     {
         $package = LearningPackage::findOrFail($id);
+        if ($package->thumbnail) {
+            (new UploadService())->deleteFile($package->thumbnail, 'upload_files/learning_packages');
+        }
         $package->delete();
 
         return redirect()->route('admin.learning-packages.index')->with('success', 'Paket Belajar berhasil dihapus.');

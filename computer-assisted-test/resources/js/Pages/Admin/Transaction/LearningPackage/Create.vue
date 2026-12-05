@@ -61,6 +61,7 @@ export default {
         const form = reactive({
             title: '',
             description: '',
+            thumbnail: null,
             price_before_discount: 0,
             price_after_discount: 0,
             active_period: 1,
@@ -77,7 +78,9 @@ export default {
         });
 
         const submit = () => {
-            Inertia.post('/admin/learning-packages', form);
+            Inertia.post('/admin/learning-packages', form, {
+                forceFormData: true,
+            });
         };
 
         return { form, submit };

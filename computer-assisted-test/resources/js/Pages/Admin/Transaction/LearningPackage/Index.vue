@@ -65,8 +65,19 @@
                                 <tr v-for="(pkg, index) in learningPackages.data" :key="pkg.id">
                                     <td>{{ index + 1 + (learningPackages.current_page - 1) * learningPackages.per_page }}</td>
                                     <td>
-                                        <div class="fw-bold">{{ pkg.title }}</div>
-                                        <small class="text-muted" v-if="pkg.description">{{ pkg.description.substring(0, 60) }}{{ pkg.description.length > 60 ? '...' : '' }}</small>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img
+                                                v-if="pkg.thumbnail"
+                                                :src="`/storage/upload_files/learning_packages/${pkg.thumbnail}`"
+                                                :alt="pkg.title"
+                                                class="rounded border"
+                                                style="width: 48px; height: 36px; object-fit: cover;"
+                                            >
+                                            <div>
+                                                <div class="fw-bold">{{ pkg.title }}</div>
+                                                <small class="text-muted" v-if="pkg.description">{{ pkg.description.substring(0, 60) }}{{ pkg.description.length > 60 ? '...' : '' }}</small>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">

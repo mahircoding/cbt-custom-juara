@@ -23,6 +23,7 @@
                     <PackageForm
                         :form="form"
                         :errors="errors"
+                        :currentThumbnail="learningPackage.thumbnail"
                         :tryouts="tryouts"
                         :exams="exams"
                         :modules="modules"
@@ -63,6 +64,7 @@ export default {
         const form = reactive({
             title: props.learningPackage.title || '',
             description: props.learningPackage.description || '',
+            thumbnail: null,
             price_before_discount: props.learningPackage.price_before_discount || 0,
             price_after_discount: props.learningPackage.price_after_discount || 0,
             active_period: props.learningPackage.active_period || 1,
@@ -79,7 +81,12 @@ export default {
         });
 
         const submit = () => {
-            Inertia.put(`/admin/learning-packages/${props.learningPackage.id}`, form);
+            Inertia.post(`/admin/learning-packages/${props.learningPackage.id}`, {
+                ...form,
+                _method: 'put',
+            }, {
+                forceFormData: true,
+            });
         };
 
         return { form, submit };

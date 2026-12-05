@@ -7,6 +7,21 @@
         </div>
 
         <div class="col-12">
+            <label class="form-label fw-semibold">Cover / Gambar Paket Belajar</label>
+            <input type="file" accept="image/*" @change="onFileChange" class="form-control" :class="{ 'is-invalid': errors.thumbnail }">
+            <small class="text-muted">Format: JPG, PNG, WEBP (maksimal 2MB). Jika kosong, akan menggunakan cover default.</small>
+            <div v-if="errors.thumbnail" class="invalid-feedback">{{ errors.thumbnail }}</div>
+            <div v-if="previewUrl || currentThumbnail" class="mt-2">
+                <img
+                    :src="previewUrl ? previewUrl : `/storage/upload_files/learning_packages/${currentThumbnail}`"
+                    alt="Preview Cover"
+                    class="rounded border shadow-sm"
+                    style="max-height: 160px; object-fit: cover;"
+                >
+            </div>
+        </div>
+
+        <div class="col-12">
             <label class="form-label fw-semibold">Deskripsi</label>
             <textarea v-model="form.description" rows="3" class="form-control" placeholder="Deskripsi singkat mengenai isi dan manfaat paket belajar"></textarea>
         </div>
@@ -95,13 +110,17 @@
 
 <script>
 import { Link } from '@inertiajs/inertia-vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 export default {
     components: { Link },
     props: {
         form: Object,
         errors: Object,
+        currentThumbnail: {
+            type: String,
+            default: null,
+        },
         tryouts: Array,
         exams: Array,
         modules: Array,
@@ -133,9 +152,17 @@ export default {
             }
         };
 
+        const previewUrl = ref(null);
+
+        const onFileChange = (e) => {
+            const file = e.target.files[0] || null;
+            props.form.thumbnail = file;
+            previewUrl.value = file ? URL.createObjectURL(file) : null;
+        };
+
         const submit = () => emit('submit');
 
-        return { sections, toggleAll, submit };
+        return { sections, toggleAll, previewUrl, onFileChange, submit };
     },
 };
 </script>

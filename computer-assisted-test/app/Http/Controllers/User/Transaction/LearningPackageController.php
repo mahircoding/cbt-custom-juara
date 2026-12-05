@@ -36,6 +36,7 @@ class LearningPackageController extends Controller
                 'id' => $pkg->id,
                 'title' => $pkg->title,
                 'description' => $pkg->description,
+                'thumbnail' => $pkg->thumbnail,
                 'price_before_discount' => $pkg->price_before_discount,
                 'price_after_discount' => $pkg->price_after_discount,
                 'active_period' => $pkg->active_period,
@@ -77,6 +78,7 @@ class LearningPackageController extends Controller
                 'id' => $pkg->id,
                 'title' => $pkg->title,
                 'description' => $pkg->description,
+                'thumbnail' => $pkg->thumbnail,
                 'price_before_discount' => $pkg->price_before_discount,
                 'price_after_discount' => $pkg->price_after_discount,
                 'active_period' => $pkg->active_period,
@@ -144,6 +146,9 @@ class LearningPackageController extends Controller
             $grouped[$key][] = [
                 'id' => $model->id,
                 'title' => $model->title,
+                'description' => strip_tags((string) ($model->description ?? $model->sort_description ?? '')),
+                'category' => optional($model->category)->name,
+                'thumbnail' => $model->thumbnail ?? null,
                 'url' => $url,
             ];
         }
