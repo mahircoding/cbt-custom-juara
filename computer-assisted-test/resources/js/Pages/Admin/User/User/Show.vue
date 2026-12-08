@@ -299,7 +299,8 @@
                                             (userAccess.access_type == 'App\\Models\\Material\\Classroom' ? 'Kelas Online' : 
                                             (userAccess.access_type == 'App\\Models\\Material\\Module' ? 'Modul / Materi' : 
                                             (userAccess.access_type == 'App\\Models\\Material\\VideoModule' ? 'Video Pembelajaran' : 
-                                            (userAccess.access_type == 'App\\Models\\Course\\Course' ? 'Course' : ''))))) 
+                                            (userAccess.access_type == 'App\\Models\\Course\\Course' ? 'Course' : 
+                                            (userAccess.access_type == 'App\\Models\\Transaction\\LearningPackage' ? 'Paket Belajar' : '')))))) 
                                         }}
                                     </td>
                                     <td>{{ userAccess.access.title }}</td>

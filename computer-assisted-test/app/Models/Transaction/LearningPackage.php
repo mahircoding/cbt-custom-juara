@@ -54,6 +54,11 @@ class LearningPackage extends Model
         return $this->hasMany(LearningPackageItem::class, 'learning_package_id');
     }
 
+    public function category()
+    {
+        return $this->belongsTo(\App\Models\MasterData\Category::class, 'category_id');
+    }
+
     public function userAccess()
     {
         return $this->morphMany(UserAccess::class, 'access')
