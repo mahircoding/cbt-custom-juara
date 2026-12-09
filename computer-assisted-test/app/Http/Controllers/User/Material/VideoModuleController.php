@@ -96,6 +96,10 @@ class VideoModuleController extends Controller
                 $checkAcess = true;
             }
 
+            if (!$checkAcess && \App\Models\Transaction\LearningPackage::userHasAccessTo(Auth::id(), get_class($videoModule), $videoModule->id)) {
+                $checkAcess = true;
+            }
+
             if($checkAcess === false) {
                 session()->flash('error', 'Anda tidak memiliki akses ke video pembelajaran ini. Silakan melakukan transaksi terlebih dahulu.');
                 return redirect()->back();

@@ -73,4 +73,43 @@ class LearningPackage extends Model
     {
         return $this->morphMany(UserAccess::class, 'access');
     }
+
+    public static function userHasAccessTo($userId, string $itemType, $itemId): bool
+    {
+        if (!$userId || !$itemId) {
+            return false;
+        }
+
+        $now = Carbon::now();
+
+        $directAccess = UserAccess::where('user_id', $userId)
+            ->where('access_type', $itemType)
+            ->where('access_id', (string) $itemId)
+            ->where(function ($query) use ($now) {
+                $query->whereNull('expired_date')
+                    ->orWhere('expired_date', '>', $now);
+            })
+            ->exists();
+
+        if ($directAccess) {
+            return true;
+        }
+
+        $packageIds = UserAccess::where('user_id', $userId)
+            ->where('access_type', self::class)
+            ->where(function ($query) use ($now) {
+                $query->whereNull('expired_date')
+                    ->orWhere('expired_date', '>', $now);
+            })
+            ->pluck('access_id');
+
+        if ($packageIds->isEmpty()) {
+            return false;
+        }
+
+        return LearningPackageItem::whereIn('learning_package_id', $packageIds)
+            ->where('item_type', $itemType)
+            ->where('item_id', (string) $itemId)
+            ->exists();
+    }
 }

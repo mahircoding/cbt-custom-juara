@@ -43,7 +43,7 @@ class CourseController extends Controller
         $enable = $setting->transaction_sale_type == 1 ? ($setting->enable_course_sales ?? 0) : ($course->category->enable_course_sales ?? 0);
 
         if (Auth::user()->member_type == 2 && $enable == 1 && $course->price_type == 2) {
-            if (count($course->userAccess) == 0) {
+            if (!\App\Models\Transaction\LearningPackage::userHasAccessTo(Auth::id(), get_class($course), $course->id)) {
                 session()->flash('error', 'Anda tidak memiliki akses ke course ini. Silakan beli course atau Paket Belajar terlebih dahulu.');
                 return redirect()->route('user.courses.index');
             }

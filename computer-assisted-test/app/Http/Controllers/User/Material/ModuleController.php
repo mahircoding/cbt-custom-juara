@@ -96,6 +96,10 @@ class ModuleController extends Controller
                 $checkAcess = true;
             }
 
+            if (!$checkAcess && \App\Models\Transaction\LearningPackage::userHasAccessTo(Auth::id(), get_class($module), $module->id)) {
+                $checkAcess = true;
+            }
+
             if($checkAcess === false) {
                 session()->flash('error', 'Anda tidak memiliki akses ke modul atau materi ini. Silakan melakukan transaksi terlebih dahulu.');
                 return redirect()->back();

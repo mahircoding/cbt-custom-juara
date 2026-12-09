@@ -80,6 +80,10 @@ class ClassroomController extends Controller
                 $checkAcess = true;
             }
 
+            if (!$checkAcess && \App\Models\Transaction\LearningPackage::userHasAccessTo(Auth::id(), get_class($classroom), $classroom->id)) {
+                $checkAcess = true;
+            }
+
             if($checkAcess === false) {
                 session()->flash('error', 'Anda tidak memiliki akses ke ruang kelas ini. Silakan melakukan transaksi terlebih dahulu.');
                 return redirect()->route('user.classrooms.index');

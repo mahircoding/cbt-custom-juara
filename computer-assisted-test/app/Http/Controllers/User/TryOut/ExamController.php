@@ -145,6 +145,10 @@ class ExamController extends Controller
                     $checkAccess = true;
                 }
 
+                if (!$checkAccess && \App\Models\Transaction\LearningPackage::userHasAccessTo(Auth::id(), get_class($checkExam), $checkExam->id)) {
+                    $checkAccess = true;
+                }
+
                 if($checkAccess == false) {
                     DB::rollback();
                     session()->flash('error', 'Anda tidak memiliki akses pada '.($exam->exam_group_id ? 'Tryout' : 'latihan soal').' ini. Silakan lakukan transaksi terlebih dahulu.');
