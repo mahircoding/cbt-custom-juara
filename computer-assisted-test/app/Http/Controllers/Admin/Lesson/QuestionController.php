@@ -170,16 +170,26 @@ class QuestionController extends Controller
     {
         try {
 
+            if (!$request->hasFile('file') || !$request->file('file')->isValid()) {
+                session()->flash('error', 'File Excel belum dipilih atau tidak dapat dibaca.');
+                return redirect()->back();
+            }
+
             $questionTitle = (new QuestionTitleRepository())->find($questionTitleId);
 
             $collection = Excel::toCollection(null, $request->file);
             $headingRow = $collection->first()->first();
             $headingArray = $headingRow->toArray();
 
+            // Excel dapat mengembalikan header dengan spasi, format huruf, atau
+            // sel kosong yang berbeda-beda antar aplikasi (Excel/LibreOffice).
+            // Normalisasi hanya header; isi soal tetap dipertahankan.
             $headerFile = array_filter($headingArray, function ($value) {
-                return $value !== null;
+                return $value !== null && trim((string) $value) !== '';
             });
-            $headerFile = array_values($headerFile);
+            $headerFile = array_values(array_map(function ($value) {
+                return strtoupper(trim((string) $value));
+            }, $headerFile));
 
             $headerImport = [
                 'NO',
@@ -215,7 +225,13 @@ class QuestionController extends Controller
 
             $headerImport[] = 'PEMBAHASAN';
 
-            if ($headerFile === $headerImport) {
+            // File contoh dapat memiliki kolom tambahan yang valid untuk tipe
+            // penilaian lain (contoh: POIN_JAWABAN_BENAR). Yang wajib dicek
+            // adalah seluruh kolom yang dibutuhkan paket soal ini tersedia.
+            // Kolom tambahan tidak perlu membuat import gagal.
+            $missingHeaders = array_diff($headerImport, $headerFile);
+
+            if (empty($missingHeaders)) {
 
                 try {              
                     Excel::import(new QuestionImport($questionTitle), $request->file);
@@ -277,7 +293,7 @@ class QuestionController extends Controller
                 }
 
             } else {
-                session()->flash('error', 'Format Import Tidak Sesuai. ');
+                session()->flash('error', 'Format Import Tidak Sesuai. Kolom wajib yang belum ditemukan: ' . implode(', ', $missingHeaders));
                 return redirect()->back();
             }
         } catch (\Exception $e) {

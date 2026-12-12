@@ -34,8 +34,8 @@ class QuestionImport implements ToModel, WithHeadingRow, WithValidation
     {
         $importdata = [
             'question_title_id' => $this->questionTitle->id,
-            'question' => ltrim($row['soal']),
-            'discussion' => ltrim($row['pembahasan']),
+            'question' => $this->cleanRichText($row['soal'] ?? ''),
+            'discussion' => $this->cleanRichText($row['pembahasan'] ?? ''),
             'created_at' => $this->baseTime->copy()->addSeconds($this->index),
             'updated_at' => $this->baseTime->copy()->addSeconds($this->index),
         ];
@@ -49,7 +49,7 @@ class QuestionImport implements ToModel, WithHeadingRow, WithValidation
         }
 
         for ($i = 0; $i < $this->questionTitle->total_choices; $i++) {
-            $importdata['option_' . ($i + 1)] = ltrim($row['pilihan_' . strtolower(chr(65 + $i))]);
+            $importdata['option_' . ($i + 1)] = $this->cleanRichText($row['pilihan_' . strtolower(chr(65 + $i))] ?? '');
         }
 
         if ($this->questionTitle->assessment_type != 4) {
@@ -101,6 +101,17 @@ class QuestionImport implements ToModel, WithHeadingRow, WithValidation
         return $letterToNumber[$answer] ?? null;
     }
 
+    private function cleanRichText($value): string
+    {
+        $value = trim((string) $value);
+        $value = str_replace(["\r\n", "\r"], "\n", $value);
+        $value = str_replace(["\u{00A0}", '&nbsp;'], ' ', $value);
+        $value = preg_replace('/[ \t]+/u', ' ', $value);
+        $value = preg_replace('/(?:<p>\s*(?:<br\s*\/?>)?\s*<\/p>\s*){2,}/i', '<p><br></p>', $value);
+
+        return trim($value);
+    }
+
     private function valueCategory($value)
     {
         $valueCategory = ValueCategory::where([
@@ -125,7 +136,7 @@ class QuestionImport implements ToModel, WithHeadingRow, WithValidation
         ];
 
         if ($this->questionTitle->total_section > 1) {
-            $validation['*.kolom_ke'] = ltrim($row['kolom_ke']);
+            $validation['*.kolom_ke'] = 'required';
         }
 
         if ($this->questionTitle->add_value_category == 1) {
@@ -155,7 +166,7 @@ class QuestionImport implements ToModel, WithHeadingRow, WithValidation
         }
 
         if ($this->questionTitle->assessment_type == 3) {
-            $validation['poin_jawaban_benar'] = 'required|numeric';
+            $validation['*.poin_jawaban_benar'] = 'required|numeric';
         }
 
         if ($this->questionTitle->assessment_type == 4) {

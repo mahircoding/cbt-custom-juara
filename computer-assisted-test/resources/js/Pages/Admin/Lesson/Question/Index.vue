@@ -590,3 +590,11 @@
         }
     }
 </script>
+
+<style>
+.ck-content { font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.55; color: #263238; overflow-wrap: anywhere; }
+.ck-content p { margin: 0 0 .5rem; }
+.ck-content img { max-width: 100%; height: auto; }
+.table ol { margin-bottom: 0; padding-left: 1.5rem; }
+.table ol li { padding: .35rem 0; }
+</style>

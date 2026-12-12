@@ -18,6 +18,7 @@ return new class extends Migration
             $table->uuid('user_id')->nullable();
             $table->string('name');
             $table->string('title');
+            $table->string('thumbnail')->nullable();
             $table->string('material');
             $table->datetime('start_time');
             $table->integer('duration');

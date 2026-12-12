@@ -699,6 +699,14 @@
 </script>
 
 <style>
+#questionExam .ck-content { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.65; color: #263238; overflow-wrap: anywhere; }
+#questionExam .ck-content p { margin: 0 0 .75rem; }
+#questionExam .ck-content img { max-width: 100%; height: auto; display: block; margin: .75rem auto; }
+#questionExam .ck-content table { width: 100%; border-collapse: collapse; margin: .75rem 0; }
+#questionExam .ck-content td, #questionExam .ck-content th { padding: .45rem .6rem; border: 1px solid #dee2e6; }
+</style>
+
+<style>
     .modal-header {
         text-align: center;
     }

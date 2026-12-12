@@ -682,6 +682,24 @@
 </script>
 
 <style>
+.question-exam .ck-content,
+#questionExam .ck-content {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: #263238;
+    overflow-wrap: anywhere;
+}
+#questionExam .ck-content p { margin: 0 0 .75rem; }
+#questionExam .ck-content p:last-child { margin-bottom: 0; }
+#questionExam .ck-content img { max-width: 100%; height: auto; display: block; margin: .75rem auto; }
+#questionExam .ck-content table { width: 100%; max-width: 100%; margin: .75rem 0; border-collapse: collapse; }
+#questionExam .ck-content td, #questionExam .ck-content th { padding: .45rem .6rem; border: 1px solid #dee2e6; }
+#questionExam table { width: 100%; }
+#questionExam table td { vertical-align: top; }
+</style>
+
+<style>
 
         @media (max-width: 720px) {
             /* Large screen size */

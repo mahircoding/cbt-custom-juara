@@ -21,7 +21,7 @@
             <div class="row g-4">
                 <div class="col-12 col-lg-8">
                     <div class="card border-0 shadow-sm overflow-hidden classroom-detail-card">
-                        <div class="classroom-detail-header p-3 p-md-4">
+                        <div class="classroom-detail-header p-3 p-md-4" :style="classroom.thumbnail ? { backgroundImage: `linear-gradient(135deg, rgba(2,76,136,.82), rgba(46,184,255,.72)), url('/storage/upload_files/classrooms/${classroom.thumbnail}')` } : {}">
                             <div class="d-flex justify-content-between align-items-start gap-2">
                                 <div>
                                     <span class="badge bg-white text-primary fw-semibold border mb-2">{{ classroom.category.name }}</span>

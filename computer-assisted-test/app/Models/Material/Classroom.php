@@ -25,6 +25,7 @@ class Classroom extends Model
         'user_id',
         'name',
         'title',
+        'thumbnail',
         'material',
         'start_time',
         'duration',

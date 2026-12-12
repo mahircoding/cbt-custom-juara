@@ -97,7 +97,7 @@
                     >
                         <div class="schedule-item" v-for="(classroom, index) in classrooms.data" :key="index">
                             <div class="card h-100 classroom-card">
-                                <div class="classroom-card__header">
+                                <div class="classroom-card__header" :style="classroom.thumbnail ? { backgroundImage: `linear-gradient(135deg, rgba(2,76,136,.82), rgba(46,184,255,.72)), url('/storage/upload_files/classrooms/${classroom.thumbnail}')` } : {}">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="badge bg-light text-primary border fw-semibold">{{ classroom.category.name }}</span>
                                         <span v-if="classroom.status == 'active'" class="badge bg-success text-white">

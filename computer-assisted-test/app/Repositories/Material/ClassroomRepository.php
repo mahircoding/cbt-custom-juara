@@ -7,9 +7,11 @@ use App\Repositories\Contracts\Material\ClassroomInterface;
 use App\Repositories\BaseRepository;
 use App\Models\Setting\Setting;
 use Auth;
+use App\Services\UploadService;
 
 class ClassroomRepository extends BaseRepository implements ClassroomInterface
 {
+    protected $imagePath = 'upload_files/classrooms';
     /**
      * @var
      */
@@ -65,6 +67,10 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
         $input['price_before_discount'] = $attributes->price_type == 1 ? null : $attributes->price_before_discount;
         $input['price_after_discount'] = $attributes->price_type == 1 ? null : $attributes->price_after_discount;
 
+        if ($attributes->hasFile('thumbnail')) {
+            $input['thumbnail'] = (new UploadService())->uploadFile($attributes->file('thumbnail'), $this->imagePath);
+        }
+
         $classroom = $this->model->create($input);
 
         if($attributes->member_category_ids) {
@@ -87,6 +93,15 @@ class ClassroomRepository extends BaseRepository implements ClassroomInterface
 
         $input['price_before_discount'] = $attributes->price_type == 1 ? null : $attributes->price_before_discount;
         $input['price_after_discount'] = $attributes->price_type == 1 ? null : $attributes->price_after_discount;
+
+        if ($attributes->hasFile('thumbnail')) {
+            if ($classroom->thumbnail) {
+                (new UploadService())->deleteFile($classroom->thumbnail, $this->imagePath);
+            }
+            $input['thumbnail'] = (new UploadService())->uploadFile($attributes->file('thumbnail'), $this->imagePath);
+        } else {
+            unset($input['thumbnail']);
+        }
 
         $memberCategories = [];
 

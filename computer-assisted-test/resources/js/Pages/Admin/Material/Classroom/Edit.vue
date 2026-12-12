@@ -89,6 +89,16 @@
                         </div>
 
                         <div class="col-12">
+                            <label class="form-label">Thumbnail / Cover Image</label>
+                            <div v-if="classroom.thumbnail" class="mb-2">
+                                <img :src="`/storage/upload_files/classrooms/${classroom.thumbnail}`" alt="Cover Live Class" style="max-width: 280px; max-height: 150px; object-fit: cover;" class="rounded border">
+                            </div>
+                            <input type="file" class="form-control" accept="image/jpeg,image/png,image/webp" @change="form.thumbnail = $event.target.files[0]" :class="{ 'is-invalid': errors.thumbnail }">
+                            <small class="text-muted">Kosongkan jika tidak ingin mengganti gambar. Maks. 2 MB.</small>
+                            <div v-if="errors.thumbnail" class="invalid-feedback">{{ errors.thumbnail }}</div>
+                        </div>
+
+                        <div class="col-12">
                             <label class="form-label">Materi</label>
                             <input type="text" class="form-control" v-model="form.material" :class="{ 'is-invalid': errors.material }" placeholder="Materi">
                             <div v-if="errors.material" class="invalid-feedback">
@@ -344,6 +354,7 @@
                 user_id: props.classroom.user_id ?? '',
                 name: props.classroom.name,
                 title: props.classroom.title,
+                thumbnail: null,
                 material: props.classroom.material,
                 start_time: props.classroom.start_time,
                 duration: props.classroom.duration,
@@ -359,11 +370,13 @@
             // submit method
             const submit = () => {
                 // send data to server
-                Inertia.put(`/admin/classrooms/${props.classroom.id}`, {
+                Inertia.post(`/admin/classrooms/${props.classroom.id}`, {
+                    _method: 'put',
                     category_id: form.category_id,
                     user_id: form.user_id,
                     name: form.name,
                     title: form.title,
+                    thumbnail: form.thumbnail,
                     material: form.material,
                     start_time: form.start_time,
                     duration: form.duration,
@@ -374,7 +387,7 @@
                     price_after_discount: form.price_after_discount,
                     status: form.status,
                     member_category_ids: form.member_category_ids
-                }, {
+                }, { forceFormData: true,
                     onSuccess: () => {
                         //show success alert
                         Swal.fire({
