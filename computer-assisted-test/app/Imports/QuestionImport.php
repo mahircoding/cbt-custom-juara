@@ -107,6 +107,20 @@ class QuestionImport implements ToModel, WithHeadingRow, WithValidation
         $value = str_replace(["\r\n", "\r"], "\n", $value);
         $value = str_replace(["\u{00A0}", '&nbsp;'], ' ', $value);
         $value = preg_replace('/[ \t]+/u', ' ', $value);
+
+        // Workbook contoh berisi teks biasa dengan banyak baris. Karena data
+        // dirender menggunakan v-html, ubah teks biasa menjadi HTML aman agar
+        // line break, bullet, dan paragraf tetap terlihat di layar.
+        if (strip_tags($value) === $value) {
+            $escaped = e($value);
+            $paragraphs = preg_split('/\n{2,}/', $escaped);
+            return collect($paragraphs)->map(function ($paragraph) {
+                return '<p>' . nl2br(trim($paragraph), false) . '</p>';
+            })->filter(function ($paragraph) {
+                return trim(strip_tags($paragraph, '<br>')) !== '';
+            })->implode('');
+        }
+
         $value = preg_replace('/(?:<p>\s*(?:<br\s*\/?>)?\s*<\/p>\s*){2,}/i', '<p><br></p>', $value);
 
         return trim($value);
